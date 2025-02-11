@@ -20,7 +20,11 @@
     "express": "^4.21.1",
     "firebase-admin": "^13.3.0",
     "jsonwebtoken": "^9.0.2",
+<<<<<<< HEAD
     "multer": "^2.0.0",
+=======
+    "oas": "^20.10.3",
+>>>>>>> 11fc75d7 (Saved my local changes)
     "pg": "^8.13.0",
     "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.4",
