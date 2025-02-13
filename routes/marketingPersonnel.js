@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const MarketingPersonnel = require('../models/MarketingPersonnel');
+const MarketingPersonnel = require('../models/marketingPersonnel');
 
 // Get all marketing personnel
 router.get('/', async (req, res) => {
