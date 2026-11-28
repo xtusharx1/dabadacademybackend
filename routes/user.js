@@ -821,9 +821,23 @@ router.delete('/user/:user_id', async (req, res) => {
 
   try {
     // 1. Verify the caller is an active admin with the right password
+    // A browser can stay logged in as an account that was later deactivated,
+    // replaced or changed to another role. Say which, so the panel can send
+    // the person back to the login screen instead of a dead end.
     const admin = await User.findByPk(admin_id);
     if (!admin || admin.role_id !== 1 || admin.status !== 'active') {
-      return res.status(403).json({ message: 'Only admins can delete student profiles' });
+      const reason = !admin
+        ? 'The account you are logged in with no longer exists.'
+        : admin.role_id !== 1
+          ? 'Only admins can delete student profiles, and the account you are logged in with is not an admin.'
+          : 'The admin account you are logged in with has been deactivated.';
+      console.warn(`Student delete refused: caller ${admin_id} is not an active admin`, {
+        found: !!admin, role_id: admin?.role_id, status: admin?.status,
+      });
+      return res.status(403).json({
+        code: 'SESSION_INVALID',
+        message: `${reason} Please log out and log in again with an active admin account.`,
+      });
     }
     const hash = admin.password_hash || '';
     const passwordOk = /^\$2[aby]\$/.test(hash)
