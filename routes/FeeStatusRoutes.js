@@ -13,6 +13,11 @@ async function clearOtherDueDates(feeStatus) {
   );
 }
 
+// Inactive students are left out of the fee summary and dues lists
+const activeStudentsOnly = {
+  [Op.and]: [Sequelize.literal(`"FeeStatus"."user_id" IN (SELECT u.user_id FROM "Users" u WHERE u.status = 'active')`)],
+};
+
 // Get all fee statuses
 router.get('/', async (req, res) => {
   try {
@@ -87,7 +92,10 @@ router.get('/summary', async (req, res) => {
       attributes: ['batch_id'],
     });
     const activeBatchIds = activeBatches.map(b => b.batch_id);
-    const whereClause = activeBatchIds.length > 0 ? { batch_id: { [Op.in]: activeBatchIds } } : { batch_id: null };
+    const whereClause = {
+      ...(activeBatchIds.length > 0 ? { batch_id: { [Op.in]: activeBatchIds } } : { batch_id: null }),
+      ...activeStudentsOnly,
+    };
 
     const totalStudents = await FeeStatus.count({
       where: whereClause,
@@ -131,7 +139,10 @@ router.get('/upcoming-dues', async (req, res) => {
       attributes: ['batch_id'],
     });
     const activeBatchIds = activeBatches.map(b => b.batch_id);
-    const whereClause = activeBatchIds.length > 0 ? { batch_id: { [Op.in]: activeBatchIds } } : { batch_id: null };
+    const whereClause = {
+      ...(activeBatchIds.length > 0 ? { batch_id: { [Op.in]: activeBatchIds } } : { batch_id: null }),
+      ...activeStudentsOnly,
+    };
 
     const allDues = await FeeStatus.findAll({
       where: whereClause,
