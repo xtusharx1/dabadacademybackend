@@ -12,7 +12,7 @@ async function getUserTokens(userIds) {
     const tokens = [];
 
     for (let userId of ids) {
-      const response = await axios.get(`http://ec2-13-202-53-68.ap-south-1.compute.amazonaws.com:3002/api/device-tokens/${userId}`);
+      const response = await axios.get(`http://127.0.0.1:3002/api/device-tokens/${userId}`);
       
       if (response && response.data && response.data.data && response.data.data.length > 0) {
         const userTokens = response.data.data.map(tokenObj => tokenObj.token);
